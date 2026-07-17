@@ -1,0 +1,131 @@
+let blocks = document.querySelectorAll(".block");
+let flags = document.querySelector("#score");
+let msg = document.querySelector("#hidden");
+let bloc=[];
+let click_cnt = new Array(81).fill(0);
+flag_cnt=10;
+bomb_cnt=10;
+let grid=[];
+let result = (o) => {
+    if(o === 0){
+        msg.innerText = "You Lose";
+        
+    }
+    if(o === 1)
+        msg.innerText = "You Win!!!";
+    
+    msg.style.display = 'block';
+}
+
+let bombs = () => {
+    for(let i=0;i<10;){
+        let num = Math.floor(Math.random()*81);
+        if(!bloc.includes(num)){
+            bloc.push(num);
+            i++;
+        }
+    }
+}
+let numbered = () => {
+    let cnt=0;
+    for(let i=0;i<9;i++){
+        for(let j=0;j<9;j++){
+            //up
+            let n=0;
+            if(!bloc.includes(cnt)){
+            if(i!==0 && j!==0 && j!==8){
+                let arr = [cnt-10,cnt-9,cnt-8]
+                for(let e of arr)
+                    if(bloc.includes(e))
+                        n++;
+            }
+            //left
+            if(j!==0){
+                if(bloc.includes(cnt-1))
+                    n++;
+            }
+            if(j!==8){
+                if(bloc.includes(cnt+1))
+                    n++;
+            }
+            //down
+            if(i!==8 && j!==0 && j!==8){
+                let arr = [cnt+8,cnt+9,cnt+10];
+                for(let e of arr)
+                    if(bloc.includes(e))
+                        n++;
+            }
+            if(j === 0 && i !== 0){
+                let arr = [cnt-9,cnt-8];
+                for(let e of arr)
+                    if(bloc.includes(e))
+                        n++;
+            }
+            if(j === 8 && i !== 0){
+                let arr = [cnt-10,cnt-9];
+                for(let e of arr)
+                    if(bloc.includes(e))
+                        n++;
+            }
+            if(j === 0 && i !== 8){
+                let arr = [cnt+9,cnt+10];
+                for(let e of arr)
+                    if(bloc.includes(e))
+                        n++;
+            }
+            if(j === 8 && i !== 8){
+                let arr = [cnt+8,cnt+9];
+                for(let e of arr)
+                    if(bloc.includes(e))
+                        n++;
+            }
+        }
+        else{
+            n=-1;
+        }
+        grid.push(n);
+        cnt++;
+
+        }
+    }
+}
+bombs();
+numbered();
+blocks.forEach((block,index) => {
+    block.addEventListener("click",() => {
+        if(click_cnt[index]===1){
+            click_cnt[index]=0;
+            block.querySelector("img").src = "img/block.jpg";
+            flag_cnt++;
+            if(bloc.includes(index))
+                bomb_cnt++;
+            flags.innerText = "" + flag_cnt;
+        }
+        else{
+        block.querySelector("img").src = "img/iconflag.jpeg";
+        if(flag_cnt>0)
+        flag_cnt--;
+        flags.innerText = "" + flag_cnt;
+        if(bloc.includes(index))
+            bomb_cnt--;
+        if(bomb_cnt === 0)
+            result(1);
+        click_cnt[index]=1;
+    }
+    })
+    block.addEventListener("dblclick",() => {
+        if(grid[index] === -1 ){
+            block.querySelector("img").src = "img/bomb.jpeg";
+            result(0);
+        }
+        if(grid[index] > 0){
+            block.querySelector("img").remove;
+            block.innerText = grid[index];
+        }
+        if(grid[index] === 0){
+            block.querySelector("img").remove;
+            block.innerText = "";
+        }
+    });
+});
+
