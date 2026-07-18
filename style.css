@@ -31,6 +31,9 @@ body{
     justify-content:center;
     align-items: center;
 }
+.blocks:hover{
+    opacity: .5;
+}
 .block{
     height: 7vmin;
     width: 7vmin;

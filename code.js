@@ -135,7 +135,7 @@ for(let i=0;i<9;i++){
         matrix[i][j]=grid[ch++];
     }
 }
-
+let gameover = false;
 function blank(n){
     let i = Math.floor(n/9);
     let i1=i;
@@ -165,6 +165,8 @@ function blank(n){
 }
 blocks.forEach((block,index) => {
     block.addEventListener("contextmenu",(e) => {
+        if(gameover)
+            return;
         e.preventDefault();
         if(click_cnt[index]===1){
             click_cnt[index]=0;
@@ -181,15 +183,25 @@ blocks.forEach((block,index) => {
         flags.innerText = "" + flag_cnt;
         if(bloc.includes(index))
             bomb_cnt--;
-        if(bomb_cnt === 0)
+        if(bomb_cnt === 0){
             result(1);
+            gameover=true;
+        }
         click_cnt[index]=1;
     }
-    })
+    });
     block.addEventListener("click",() => {
+        if(gameover)
+            return;
+        if(click_cnt[index] === 1){
+            click_cnt[index] =0;
+            flag_cnt++;
+            flags.innerText = "" + flag_cnt;
+        }
         if(grid[index] === -1 ){
             block.querySelector("img").src = "img/bomb.jpeg";
             result(0);
+            gameover=true;
         }
         if(grid[index] > 0){
             block.querySelector("img").remove();
