@@ -6,6 +6,7 @@ let click_cnt = new Array(81).fill(0);
 flag_cnt=10;
 bomb_cnt=10;
 let grid=[];
+let matrix=[];
 let result = (o) => {
     if(o === 0){
         msg.innerText = "You Lose";
@@ -91,8 +92,80 @@ let numbered = () => {
 }
 bombs();
 numbered();
+function cleared(i,j){
+    let c = 9*i + j;
+    let c1=c+1,j1=j+1;
+    while(j>=0){
+        if(matrix[i][j] === 0){
+            blocks[c].querySelector("img").remove();
+            blocks[c].innerText = "";
+        }
+        else{
+            if(matrix[i][j] !== -1){
+            blocks[c].querySelector("img").remove();
+            blocks[c].innerText = "" + grid[c];
+            }
+            break;
+        }
+        j--;
+        c--;
+    }
+    while(j1<9){
+        console.log("hii");
+        if(matrix[i][j1] === 0){
+            blocks[c1].querySelector("img").remove();
+            blocks[c1].innerText = "";
+        }
+        else{
+            if(matrix[i][j1] !== -1){
+                console.log("hii");
+            blocks[c1].querySelector("img").remove();
+            blocks[c1].innerText = "" + grid[c1];
+            }
+            break;
+        }
+        j1++;
+        c1++;
+    }
+}
+let ch = 0;
+for(let i=0;i<9;i++){
+    matrix[i]=[];
+    for(let j=0;j<9;j++){
+        matrix[i][j]=grid[ch++];
+    }
+}
+
+function blank(n){
+    let i = Math.floor(n/9);
+    let i1=i;
+    let j = n%9;
+    cleared(i,j);
+    while(i>0){
+    if(i>0){
+        if(matrix[--i][j] === 0){
+            console.log("hii");
+            cleared(i,j);
+        }
+        else{
+            break;
+        }
+    }  } 
+    while(i1<8){
+    if(i1<8){
+        if(matrix[i1+1][j] === 0){
+            console.log("hii");
+            cleared(i1,j);
+        }
+        else{
+            break;
+        }
+    }
+    }
+}
 blocks.forEach((block,index) => {
-    block.addEventListener("click",() => {
+    block.addEventListener("contextmenu",(e) => {
+        e.preventDefault();
         if(click_cnt[index]===1){
             click_cnt[index]=0;
             block.querySelector("img").src = "img/block.jpg";
@@ -113,18 +186,17 @@ blocks.forEach((block,index) => {
         click_cnt[index]=1;
     }
     })
-    block.addEventListener("dblclick",() => {
+    block.addEventListener("click",() => {
         if(grid[index] === -1 ){
             block.querySelector("img").src = "img/bomb.jpeg";
             result(0);
         }
         if(grid[index] > 0){
-            block.querySelector("img").remove;
+            block.querySelector("img").remove();
             block.innerText = grid[index];
         }
         if(grid[index] === 0){
-            block.querySelector("img").remove;
-            block.innerText = "";
+            blank(index);
         }
     });
 });
